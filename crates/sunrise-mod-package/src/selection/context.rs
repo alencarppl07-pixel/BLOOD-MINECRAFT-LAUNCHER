@@ -99,7 +99,11 @@ impl LaunchArguments {
                     |(_, value)| value.map(OsStr::to_owned),
                 )
         };
-        let default_home = data_dir_with(env).join("sunrise");
+        let default_home = data_dir_with(env).join(if cfg!(windows) {
+            "BloodLauncher"
+        } else {
+            "sunrise"
+        });
         let args: Result<Vec<_>, _> = command
             .get_args()
             .map(|arg| {
@@ -263,7 +267,7 @@ mod tests {
             .env("XDG_DATA_HOME", cwd.join("data"));
         let launch = LaunchArguments::for_command(&command).unwrap();
         let expected = if cfg!(windows) {
-            cwd.join("roaming/sunrise")
+            cwd.join("roaming/BloodLauncher")
         } else if cfg!(target_os = "macos") {
             cwd.join("user/Library/Application Support/sunrise")
         } else {

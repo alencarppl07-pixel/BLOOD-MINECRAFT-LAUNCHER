@@ -106,7 +106,11 @@ pub fn game_home() -> PathBuf {
     }
     match std::env::var_os("SUNRISE_HOME").filter(|h| !h.is_empty()) {
         Some(h) => PathBuf::from(h),
-        None => data_dir().join("sunrise"),
+        None => data_dir().join(if cfg!(windows) {
+            "BloodLauncher"
+        } else {
+            "sunrise"
+        }),
     }
 }
 

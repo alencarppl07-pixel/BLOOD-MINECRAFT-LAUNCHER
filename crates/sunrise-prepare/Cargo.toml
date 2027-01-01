@@ -23,6 +23,9 @@ libc = "0.2"
 rustix = { version = "1", default-features = false, features = ["std", "fs"] }
 
 
+[build-dependencies]
+winresource = "0.1"
+
 [[bin]]
 name = "sunrise-prepare"
 path = "src/main.rs"

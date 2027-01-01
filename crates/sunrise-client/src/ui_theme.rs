@@ -786,12 +786,7 @@ fn wordmark(atlas: &HudAtlas, batch: &mut HudBatch) {
     let small = (size * 0.25).clamp(micro(), 18.0);
     let block = size * 1.45 + small * 0.6 + small * 1.5;
     let top = (ui.h - block) / 2.0;
-    // Starling's name on its own app (Android), Sunrise's everywhere else.
-    let (name, tagline) = if cfg!(target_os = "android") {
-        ("Starling", "Minecraft on Android, in Rust")
-    } else {
-        ("Sunrise", "Rust based minecraft client")
-    };
+    let (name, tagline) = ("Blood Launcher", "Minecraft Java Edition");
     ui.text_centered(Face::Semibold, size, ui.w / 2.0, top, BOOT_TEXT, name);
     ui.text_centered(
         Face::Mono,

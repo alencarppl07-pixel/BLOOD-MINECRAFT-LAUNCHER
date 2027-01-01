@@ -1,4 +1,4 @@
-//! `sunrise-prepare`: prepares Sunrise's resources from your own Minecraft Java Edition.
+//! `Blood-Prepare`: prepares resources for Blood Launcher from your own Minecraft Java Edition.
 //! Its flags are the ones tools/prepare_native_client.py took.
 
 use std::io::Write;
@@ -13,23 +13,23 @@ const VERSION: &str = match option_env!("SUNRISE_VERSION") {
 };
 
 const HELP: &str = "\
-sunrise-prepare: prepare Sunrise's resources from your own Minecraft Java Edition
+Blood-Prepare: prepare resources for Blood Launcher from your own Minecraft Java Edition
 
-Usage: sunrise-prepare [--prepare] [--server-jar PATH] [--minecraft-dir PATH] [--prism-dir PATH] [--root PATH] [--output PATH]
+Usage: Blood-Prepare [--prepare] [--server-jar PATH] [--minecraft-dir PATH] [--prism-dir PATH] [--root PATH] [--output PATH]
                        [--version-json PATH] [--client-jar PATH] [--libraries-dir PATH] [--assets-dir PATH]
                        [--java-home PATH] [--complete] [--progress json]
-       sunrise-prepare --server [--server-jar PATH] [--java-home PATH] [--root PATH] [--output PATH]
-       sunrise-prepare --check [--server] [--root PATH] [--output PATH]
-       sunrise-prepare --launch-api [--root PATH]
-       sunrise-prepare compile-exporters [--root PATH] [--prepare --minecraft-dir PATH --server-jar PATH]
-       sunrise-prepare sounds [--minecraft-dir PATH] [--version-json PATH] [--assets-dir PATH] [--root PATH] [--output PATH]
-       sunrise-prepare panorama [--minecraft-dir PATH] [--version-json PATH] [--assets-dir PATH] [--root PATH] [--output PATH]
-       sunrise-prepare fonts [--minecraft-dir PATH] [--version-json PATH] [--assets-dir PATH] [--root PATH] [--output PATH]
-       sunrise-prepare packs [--minecraft-dir PATH] [--version-json PATH] [--assets-dir PATH] [--root PATH] [--output PATH]
-       sunrise-prepare languages [--minecraft-dir PATH] [--version-json PATH] [--assets-dir PATH] [--root PATH] [--output PATH]
-       sunrise-prepare needs [--root PATH] [--json]
-       sunrise-prepare missing-extras [--root PATH] [--output PATH] [--json]
-       sunrise-prepare extras [--only KIND,...] [--minecraft-dir PATH]... [--assets-dir PATH] [--root PATH] [--output PATH] [--json]
+       Blood-Prepare --server [--server-jar PATH] [--java-home PATH] [--root PATH] [--output PATH]
+       Blood-Prepare --check [--server] [--root PATH] [--output PATH]
+       Blood-Prepare --launch-api [--root PATH]
+       Blood-Prepare compile-exporters [--root PATH] [--prepare --minecraft-dir PATH --server-jar PATH]
+       Blood-Prepare sounds [--minecraft-dir PATH] [--version-json PATH] [--assets-dir PATH] [--root PATH] [--output PATH]
+       Blood-Prepare panorama [--minecraft-dir PATH] [--version-json PATH] [--assets-dir PATH] [--root PATH] [--output PATH]
+       Blood-Prepare fonts [--minecraft-dir PATH] [--version-json PATH] [--assets-dir PATH] [--root PATH] [--output PATH]
+       Blood-Prepare packs [--minecraft-dir PATH] [--version-json PATH] [--assets-dir PATH] [--root PATH] [--output PATH]
+       Blood-Prepare languages [--minecraft-dir PATH] [--version-json PATH] [--assets-dir PATH] [--root PATH] [--output PATH]
+       Blood-Prepare needs [--root PATH] [--json]
+       Blood-Prepare missing-extras [--root PATH] [--output PATH] [--json]
+       Blood-Prepare extras [--only KIND,...] [--minecraft-dir PATH]... [--assets-dir PATH] [--root PATH] [--output PATH] [--json]
 
   --server              Prepare only a dedicated server's game files. Downloads the pinned
                         server.jar from Mojang unless --server-jar is given. If a release has
@@ -52,7 +52,7 @@ Usage: sunrise-prepare [--prepare] [--server-jar PATH] [--minecraft-dir PATH] [-
   --java-home PATH      A Java runtime of the pinned version that your launcher manages, tried
                         after JAVA_HOME and the PATH, before the official launcher's runtimes.
                         With --server, this overrides discovery.
-  --root PATH           The Sunrise folder to prepare (default: the folder this program is
+  --root PATH           The project folder to prepare (default: the folder this program is
                         in, else the nearest folder above the current one with research-lock.json)
   --output PATH         Where the resources go. Full: <root>/.local/sunrise-client/<version>;
                         --server: <root>/game-files/sunrise-client/<version>-server.
@@ -74,23 +74,23 @@ profile needs only the pinned server.jar, downloaded from Mojang or supplied wit
 Releases can use the pinned Java runtime; development or changed exporters need a JDK.
 compile-exporters builds and validates a release bundle from the imported pinned jars;
 --prepare first imports the explicit game files, as for resource preparation.
-Pass the corresponding output folder to sunrise-client --resources. Exit codes: 0 done,
+Pass the corresponding output folder to Blood-Client --resources. Exit codes: 0 done,
 1 failed (or --check found gaps), 2 a refused command line (docs/api/launch.md).
 
-sunrise-prepare panorama repairs the classic menu background in existing resources without Java.
-sunrise-prepare fonts adds the GNU Unifont glyphs (characters the bitmap fonts lack) the same way.
-sunrise-prepare packs adds the built-in Programmer Art and High Contrast resource packs the same way.
-sunrise-prepare languages adds the bundled languages and the language list the JAR lacks the same way.
+Blood-Prepare panorama repairs the classic menu background in existing resources without Java.
+Blood-Prepare fonts adds the GNU Unifont glyphs (characters the bitmap fonts lack) the same way.
+Blood-Prepare packs adds the built-in Programmer Art and High Contrast resource packs the same way.
+Blood-Prepare languages adds the bundled languages and the language list the JAR lacks the same way.
 Full preparation also imports all four after extracting the client JAR's placeholders.
 
-sunrise-prepare needs says whether preparing will need a server jar (no verified import to reuse) and a JDK
-(no matching exporters shipped). sunrise-prepare missing-extras lists what prepared resources lack of packs,
-panorama, fonts, languages and sounds. sunrise-prepare extras adds what they lack (--only: some kinds), each
+Blood-Prepare needs says whether preparing will need a server jar (no verified import to reuse) and a JDK
+(no matching exporters shipped). Blood-Prepare missing-extras lists what prepared resources lack of packs,
+panorama, fonts, languages and sounds. Blood-Prepare extras adds what they lack (--only: some kinds), each
 from the first --minecraft-dir whose asset store has it (none given: nothing is added); exit 1 when one
 failed. With --json each prints
 JSON on stdout (docs/api/prepare-extras.md).
 
-sunrise-prepare sounds copies the pinned version's sounds (about 380 MB) from the official
+Blood-Prepare sounds copies the pinned version's sounds (about 380 MB) from the official
 launcher's asset store into the same folder, checking every file. It is optional: without it the
 game is silent. Nothing is downloaded; it needs the version played once from the official launcher.
 ";
@@ -248,13 +248,13 @@ fn main() -> ExitCode {
                 return ExitCode::SUCCESS;
             }
             "-V" | "--version" => {
-                println!("sunrise-prepare {VERSION}");
+                println!("Blood-Prepare {VERSION}");
                 return ExitCode::SUCCESS;
             }
             _ => Err(format!("unrecognized argument: {text}")),
         };
         if let Err(e) = parsed {
-            eprintln!("sunrise-prepare: error: {e}\n\n{HELP}");
+            eprintln!("Blood-Prepare: error: {e}\n\n{HELP}");
             return ExitCode::from(2);
         }
     }
@@ -269,12 +269,12 @@ fn main() -> ExitCode {
             || options.inputs.assets_dir.is_some()
             || options.inputs.prism_dir.is_some())
     {
-        eprintln!("sunrise-prepare: error: --server does not take client preparation options");
+        eprintln!("Blood-Prepare: error: --server does not take client preparation options");
         return ExitCode::from(2);
     }
     let Some(root) = root.or_else(default_root) else {
         eprintln!(
-            "sunrise-prepare: error: no research-lock.json beside this program or above the current folder; pass --root"
+            "Blood-Prepare: error: no research-lock.json beside this program or above the current folder; pass --root"
         );
         return ExitCode::from(2);
     };
@@ -297,13 +297,13 @@ fn main() -> ExitCode {
     if check {
         if options.import || options.server_jar.is_some() {
             eprintln!(
-                "sunrise-prepare: error: --check prepares nothing; leave out --prepare and --server-jar"
+                "Blood-Prepare: error: --check prepares nothing; leave out --prepare and --server-jar"
             );
             return ExitCode::from(2);
         }
         if json || complete {
             eprintln!(
-                "sunrise-prepare: error: --progress and --complete apply to preparing; leave them out with --check"
+                "Blood-Prepare: error: --progress and --complete apply to preparing; leave them out with --check"
             );
             return ExitCode::from(2);
         }

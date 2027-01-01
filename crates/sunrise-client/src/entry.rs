@@ -62,7 +62,7 @@ pub fn prepare() -> Startup {
         Ok((launch, options))
     })();
     let (launch, options) = result.unwrap_or_else(|error| {
-        eprintln!("Sunrise: {error}");
+        eprintln!("Blood Client: {error}");
         std::process::exit(game::exit_code::USAGE);
     });
     let Some(options) = options else {
@@ -75,7 +75,7 @@ pub fn prepare() -> Startup {
     // Native libraries (including their initializers and hook factories) have not run yet.
     TICKET_ACTIVATION.get_or_init(|| {
         TicketActivation::take_for_startup().unwrap_or_else(|| {
-            eprintln!("Sunrise: refusing startup because ticket activation is already owned");
+            eprintln!("Blood Client: refusing startup because ticket activation is already owned");
             std::process::exit(game::exit_code::ERROR);
         })
     });

@@ -3,7 +3,7 @@ name: Windows x64
 on:
   workflow_dispatch:
   push:
-    branches: [starling, ci/windows-x64]
+    branches: [starling, ci/windows-x64, blood/etapa-2]
     paths:
       - .github/workflows/windows-x64.yml
       - Cargo.toml
@@ -42,7 +42,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "RUSTUP_TOOLCHAIN=$toolchain" >> $env:GITHUB_ENV
 
-      - name: Compile the unmodified desktop client and preparation tool
+      - name: Compile the Blood desktop client and preparation tool
         shell: pwsh
         run: |
           rustc -vV
@@ -70,9 +70,10 @@ jobs:
                   folder = Path(tmp, key)
                   folder.mkdir()
                   env[key] = str(folder)
-              for name in ("sunrise-client.exe", "sunrise-prepare.exe"):
+              for source, name in [("sunrise-client.exe", "Blood-Client.exe"),
+                                   ("sunrise-prepare.exe", "Blood-Prepare.exe")]:
                   binary = out / name
-                  shutil.copyfile(Path("target", "quick", name), binary)
+                  shutil.copyfile(Path("target", "quick", source), binary)
                   with binary.open("rb") as fp:
                       fp.seek(0x3c)
                       fp.seek(struct.unpack("<I", fp.read(4))[0])
@@ -80,7 +81,8 @@ jobs:
                           raise SystemExit(f"{name} is not a Windows AMD64 executable")
                   probe = subprocess.run([binary.resolve(), "--help"], cwd=tmp, env=env,
                                          timeout=60, check=True, capture_output=True)
-                  if b"--" not in probe.stdout + probe.stderr:
+                  help_text = probe.stdout + probe.stderr
+                  if b"--" not in help_text or b"Blood" not in help_text or b"Sunrise" in help_text:
                       raise SystemExit(f"{name} did not print help")
                   print(f"{name}: Windows AMD64, --help OK")
           with (out / "SHA256SUMS").open("w", encoding="ascii", newline="\n") as sums:
@@ -89,9 +91,20 @@ jobs:
                       digest = hashlib.file_digest(stream, "sha256").hexdigest()
                   print(digest, binary.name, sep="  ", file=sums)
 
+      - name: Check the names embedded in the Windows resources
+        shell: pwsh
+        run: |
+          foreach ($name in @('Blood-Client.exe', 'Blood-Prepare.exe')) {
+            $info = (Get-Item "windows-ci/$name").VersionInfo
+            if ($info.OriginalFilename -cne $name -or $info.ProductName -cne 'Blood Launcher') {
+              throw "Unexpected version resource for $name"
+            }
+            $info | Format-List FileDescription, OriginalFilename, ProductName
+          }
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: windows-x64-baseline
+          name: Blood-Windows-x64
           path: windows-ci/
           if-no-files-found: error
           retention-days: 7

@@ -5810,6 +5810,7 @@ dependencies = [
  "sunrise-core",
  "sunrise-proxy",
  "ureq",
+ "winresource",
  "zip",
 ]
 
