@@ -1,0 +1,97 @@
+name: Windows x64
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [starling, ci/windows-x64]
+    paths:
+      - .github/workflows/windows-x64.yml
+      - Cargo.toml
+      - Cargo.lock
+      - .cargo/**
+      - crates/**
+      - third_party/**
+      - packaging/windows/**
+      - packaging/icons/**
+      - tools/ci/rust-version
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Windows x64 (MSVC)
+    runs-on: windows-2025
+    timeout-minutes: 120
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_BUILD_JOBS: "3"
+      CARGO_TERM_COLOR: never
+      SUNRISE_TELEMETRY_URL: "off"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the repository's pinned Rust for x64
+        shell: pwsh
+        run: |
+          $version = (Get-Content -Raw tools/ci/rust-version).Trim()
+          $toolchain = "$version-x86_64-pc-windows-msvc"
+          rustup toolchain install $toolchain --profile minimal --no-self-update
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "RUSTUP_TOOLCHAIN=$toolchain" >> $env:GITHUB_ENV
+
+      - name: Compile the unmodified desktop client and preparation tool
+        shell: pwsh
+        run: |
+          rustc -vV
+          cargo build --locked --profile quick -p sunrise-game --bin sunrise-client -p sunrise-prepare --bin sunrise-prepare
+
+      - name: Verify AMD64, run offline help and collect only binaries and notices
+        shell: python
+        run: |
+          import hashlib, os, shutil, struct, subprocess, tempfile
+          from pathlib import Path
+
+          out = Path("windows-ci")
+          out.mkdir()
+          for f in ("LICENSE", "THIRD_PARTY_NOTICES.md", "LICENSES/IMPORTS",
+                    "LICENSES/MIT-Horizon.txt", "LICENSES/Sunrise-PolyForm-Shield.txt",
+                    "licenses/create-MIT.txt", "licenses/iris-features-MIT.txt"):
+              dest = out / f
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(f, dest)
+
+          with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as tmp:
+              env = dict(os.environ, SUNRISE_LAUNCHER_NO_SELF_UPDATE="1", SUNRISE_NO_AUDIO="1")
+              for key in ("SUNRISE_HOME", "SUNRISE_LAUNCHER_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME",
+                          "SUNRISE_LAUNCHER_TRASH", "SUNRISE_LAUNCHER_CLIPBOARD", "SUNRISE_LAUNCHER_DESKTOP"):
+                  folder = Path(tmp, key)
+                  folder.mkdir()
+                  env[key] = str(folder)
+              for name in ("sunrise-client.exe", "sunrise-prepare.exe"):
+                  binary = out / name
+                  shutil.copyfile(Path("target", "quick", name), binary)
+                  with binary.open("rb") as fp:
+                      fp.seek(0x3c)
+                      fp.seek(struct.unpack("<I", fp.read(4))[0])
+                      if fp.read(6) != b"PE\0\0\x64\x86":
+                          raise SystemExit(f"{name} is not a Windows AMD64 executable")
+                  probe = subprocess.run([binary.resolve(), "--help"], cwd=tmp, env=env,
+                                         timeout=60, check=True, capture_output=True)
+                  if b"--" not in probe.stdout + probe.stderr:
+                      raise SystemExit(f"{name} did not print help")
+                  print(f"{name}: Windows AMD64, --help OK")
+          with (out / "SHA256SUMS").open("w", encoding="ascii", newline="\n") as sums:
+              for binary in sorted(out.glob("*.exe")):
+                  with binary.open("rb") as stream:
+                      digest = hashlib.file_digest(stream, "sha256").hexdigest()
+                  print(digest, binary.name, sep="  ", file=sums)
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-x64-baseline
+          path: windows-ci/
+          if-no-files-found: error
+          retention-days: 7
