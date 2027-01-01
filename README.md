@@ -7,8 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/alencarppl07-pixel/BLOOD-MINECRAFT-LAUNCHER/actions/workflows/android.yml">Android</a> &nbsp; / &nbsp;
-  <a href="https://github.com/alencarppl07-pixel/BLOOD-MINECRAFT-LAUNCHER/actions/workflows/windows-x64.yml">Windows</a> &nbsp; / &nbsp;
+  <a href="#downloads-de-teste">Downloads</a> &nbsp; / &nbsp;
   <a href="docs/blood-build.md">Guia de compilação</a> &nbsp; / &nbsp;
   <a href="#créditos-e-licenças">Licenças</a>
 </p>
@@ -16,15 +15,18 @@
 **Blood Launcher** é um projeto gratuito e não oficial para **Minecraft Java Edition 26.3**.
 A proposta é reunir perfis, mundos, mods e ajustes em uma interface monocromática, com controles por toque no celular e por mouse e teclado no PC.
 
-> **Em desenvolvimento.** Ainda não há uma versão pública do Blood para jogar.
-> Os arquivos do GitHub Actions servem para validar a compilação da base. O visual acima é a identidade do projeto.
+## Downloads de teste
 
-## Acompanhe os testes
+**Etapa 1 · Base 26.3**
 
-| Plataforma | O que a compilação verifica |
-| --- | --- |
-| [Android ARM64](https://github.com/alencarppl07-pixel/BLOOD-MINECRAFT-LAUNCHER/actions/workflows/android.yml) | Geração de um APK de teste para `arm64-v8a`. |
-| [Windows x64](https://github.com/alencarppl07-pixel/BLOOD-MINECRAFT-LAUNCHER/actions/workflows/windows-x64.yml) | Compilação do cliente e do preparador, checagem da arquitetura e execução de `--help`. A interface do launcher de PC está planejada. |
+Os pacotes gratuitos contêm compilações da base original, com os créditos e as licenças. A interface e o login do Blood ainda estão em desenvolvimento.
+
+| Download | Conteúdo | Teste |
+| --- | --- | --- |
+| **[Baixar para Android ARM64](https://github.com/alencarppl07-pixel/BLOOD-MINECRAFT-LAUNCHER/releases/download/etapa-1-base-26.3/Starling-Preview-ARM64-teste.zip)** · ZIP, 101 MiB | APK com assinatura de depuração. | Extraia o ZIP e leia `LEIA-ME.txt`. Preserve a instalação existente. |
+| **[Baixar para Windows x64](https://github.com/alencarppl07-pixel/BLOOD-MINECRAFT-LAUNCHER/releases/download/etapa-1-base-26.3/Windows-x64-base.zip)** · ZIP, 67 MiB | Cliente e preparador, sem launcher gráfico. | Extraia o ZIP e execute os dois programas com `--help` no PowerShell. |
+
+[Instruções e código-fonte](https://github.com/alencarppl07-pixel/BLOOD-MINECRAFT-LAUNCHER/releases/tag/etapa-1-base-26.3) · [Verificar SHA-256](https://github.com/alencarppl07-pixel/BLOOD-MINECRAFT-LAUNCHER/releases/download/etapa-1-base-26.3/SHA256SUMS.txt) · [Compilação Android](https://github.com/alencarppl07-pixel/BLOOD-MINECRAFT-LAUNCHER/actions/runs/53089701746) · [Compilação Windows](https://github.com/alencarppl07-pixel/BLOOD-MINECRAFT-LAUNCHER/actions/runs/53091140951)
 
 ## Próximas etapas
 
