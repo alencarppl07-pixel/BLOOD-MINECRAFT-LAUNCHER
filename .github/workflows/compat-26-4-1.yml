@@ -1,0 +1,61 @@
+name: Windows x64 · 26.4.1 API probe
+
+on:
+  push:
+    branches: [ci/compat-26-4-1]
+    paths: ['tools/blood-compat/**', '.github/workflows/compat-26-4-1.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/blood-compat
+
+      - name: Build and test the Rust adapter
+        working-directory: tools/blood-compat
+        shell: bash
+        run: |
+          cargo test --locked
+          cargo build --locked
+
+      # The digest was checked against the signed checksums for this dated Nightly.
+      # Archives expire. Never silently substitute the latest release or bypass the hash.
+      - name: Query both Launch APIs without launching a world or using an account
+        shell: python
+        run: |
+          import hashlib, os, subprocess, tempfile, zipfile
+          from pathlib import Path
+
+          adapter = Path("tools/blood-compat/target/debug/blood-compat.exe").resolve()
+          url = "https://github.com/horizon-rust/horizon/releases/download/nightly-2026-12-30/horizon-windows-x64.zip"
+          expected = "a6d5804fb8e2d984d04dbd4a13b4964c3081e8594d639c6abd27797a34712e2b"
+          with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as tmp:
+              root = Path(tmp)
+              archive = root / "client.zip"
+              subprocess.run(["curl.exe", "--fail", "--location", "--proto", "=https",
+                              "--retry", "2", "--max-time", "180", "-o", archive, url], check=True)
+              with archive.open("rb") as f:
+                  if hashlib.file_digest(f, "sha256").hexdigest() != expected:
+                      raise SystemExit("Unrecognized Windows archive")
+              with zipfile.ZipFile(archive) as z:
+                  z.extractall(root)
+              build = root / "horizon-windows-x64"
+              env = {k: os.environ[k] for k in ("SystemRoot", "WINDIR", "TEMP", "TMP", "PATH")}
+              for k in ("HORIZON_HOME", "HORIZON_LAUNCHER_HOME", "SUNRISE_HOME", "SUNRISE_LAUNCHER_HOME",
+                        "XDG_DATA_HOME", "XDG_CONFIG_HOME", "APPDATA", "LOCALAPPDATA", "USERPROFILE"):
+                  (root / k).mkdir()
+                  env[k] = str(root / k)
+              env.update(HORIZON_NO_AUDIO="1", HORIZON_LAUNCHER_NO_SELF_UPDATE="1",
+                         HORIZON_TELEMETRY_URL="off", SUNRISE_NO_AUDIO="1", SUNRISE_LAUNCHER_NO_SELF_UPDATE="1")
+              for tool in ("client", "prepare"):
+                  reply = subprocess.run([build / f"horizon-{tool}.exe", "--launch-api"], check=True,
+                                         cwd=build, env=env, stdout=subprocess.PIPE, timeout=30)
+                  (root / f"{tool}.json").write_bytes(reply.stdout)
+              subprocess.run([adapter, "client.json", "prepare.json"], cwd=root, check=True, timeout=10)
