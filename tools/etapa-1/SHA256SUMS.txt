@@ -1,0 +1,2 @@
+b996f72e2416ce06e5bc300554e4b486dc5f152ed6255aa203bed43c28c26950  Starling-Preview-ARM64-teste.zip
+c6c3640220294fc6fdf901e59fb9f9cfb1f467163d61b3e22fef486dd2691478  Windows-x64-base.zip

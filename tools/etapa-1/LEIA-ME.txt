@@ -1,0 +1,20 @@
+Compilação de referência do Starling Preview para Android ARM64
+===============================================================
+
+Esta é uma cópia de teste da base original, sem marca nem login próprios do Blood.
+Não é um lançamento do Blood Launcher. O APK tem assinatura de depuração.
+Para verificar a etapa 1, não é necessário instalar, fazer login ou conectar a serviços.
+Use apksigner verify --verbose, aapt2 dump badging e o SHA-256 do arquivo SHA256SUMS.
+Se já tiver Starling Preview, não desinstale nem substitua o app com este teste.
+
+Fonte da compilação
+https://github.com/alencarppl07-pixel/BLOOD-MINECRAFT-LAUNCHER/commit/32ac7308de7c979f38e9e4699b622e1d3ef6f4c0
+https://github.com/starling-client/starling/commit/f1a187f08476fd77fd866b426e273d811cc119e7
+
+Projeto não oficial baseado no Starling e no Sunrise.
+Required Notice: Copyright The Starling contributors (https://github.com/starling-client/starling)
+Required Notice: Copyright The Sunrise contributors (https://github.com/sunrise-org/sunrise)
+Copyright (c) 2026 Ludovic Marie and the Horizon contributors
+
+Os termos e avisos de terceiros acompanham este arquivo. Este não é um produto
+oficial do Minecraft. Não é aprovado nem associado à Mojang ou à Microsoft.

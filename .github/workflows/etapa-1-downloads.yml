@@ -1,0 +1,39 @@
+name: Stage 1 · Attach verified downloads to draft
+on:
+  push:
+    branches: [ci/downloads-etapa-1]
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  attach:
+    if: github.repository == 'alencarppl07-pixel/BLOOD-MINECRAFT-LAUNCHER'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Retrieve only the two pinned CI artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18383785251/zip" > android.zip
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/18383481652/zip" > Windows-x64-base.zip
+          echo '2f38f3a91e038a3813273a3c13880f54553eb4822608b1e1b88c1506d6218b85  android.zip' | sha256sum --check
+      - name: Reproduce both packages and verify SHA-256
+        run: |
+          set -euo pipefail
+          python3 tools/etapa-1/package.py
+          sha256sum --check tools/etapa-1/SHA256SUMS.txt
+      - name: Attach to the existing draft without publishing or replacing files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/releases/506183893" |
+            jq -e '.draft and .prerelease and .tag_name == "etapa-1-base-26.3" and (.assets | length == 0)'
+          gh release upload etapa-1-base-26.3 Starling-Preview-ARM64-teste.zip Windows-x64-base.zip tools/etapa-1/SHA256SUMS.txt
